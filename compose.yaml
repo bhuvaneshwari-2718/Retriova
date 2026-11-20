@@ -39,7 +39,7 @@ services:
     depends_on:
       - api
     healthcheck:
-      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/api/products']
+      test: ['CMD', 'wget', '-Y', 'off', '-q', '-O', '/dev/null', 'http://127.0.0.1/api/products']
       interval: 3s
       timeout: 4s
       retries: 25
