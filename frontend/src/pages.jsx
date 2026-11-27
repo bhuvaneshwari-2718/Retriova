@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, Check, CircleAlert, Clock3, Copy,
   Database, FlaskConical, GitCompareArrows, Keyboard, Mouse, Plug, Play, ShieldCheck } from 'lucide-react';
 import { api, useApi } from './api';
+import { ConnectedBrowser, ConnectedComparison, ConnectedDashboard, SourcePicker } from './integrations';
 import { Badge, dateTime, Empty, ErrorNotice, Heading, HistoryTable, Load, money, scenarios } from './ui';
 
 const metrics = [
@@ -20,9 +21,9 @@ export function Dashboard() {
     <Heading title="Dashboard" description="Track experiment outcomes and verify how your orders recover.">
       <Link className="button primary" to="/lab"><Play size={16}/> New experiment</Link>
     </Heading>
-    <Load request={stats}>{values => <div className="metrics">{metrics.map(([label, key, Icon, tone]) =>
+    <Load request={stats}>{values => <><h2>Built-in demo</h2><div className="metrics">{metrics.map(([label, key, Icon, tone]) =>
       <div className="panel metric" key={key}><div className={`chip ${tone}`}><Icon size={18}/></div>
-        <strong>{values[key].toLocaleString()}</strong><span>{label}</span></div>)}</div>}</Load>
+        <strong>{values[key].toLocaleString()}</strong><span>{label}</span></div>)}</div></>}</Load>
     <div className="dashboard-grid">
       <section className="panel inset"><div className="section-heading"><div><h2>Experiment outcomes</h2><p>Recorded results across this workspace</p></div><Activity size={18}/></div>
         <Load request={stats}>{values => <div className="outcomes">{[['Successful', 'successful', 'teal'], ['Failed', 'failed', 'rose']].map(([name, key, tone]) =>
@@ -37,6 +38,7 @@ export function Dashboard() {
     </div>
     <section className="panel"><div className="section-heading inset"><div><h2>Recent experiments</h2><p>Latest runs from this workspace</p></div><Link to="/history" className="text-link">View history <ArrowUpRight size={16}/></Link></div>
       <Load request={history}>{rows => <HistoryTable rows={rows.slice(0, 5)}/>}</Load></section>
+    <ConnectedDashboard/>
   </>;
 }
 
@@ -163,6 +165,14 @@ export function Checkout() {
 }
 
 export function Comparison() {
+  const [connected, setConnected] = useState(false);
+  return <>
+    <SourcePicker connected={connected} onChange={setConnected}/>
+    {connected ? <><Heading title="Recovery Comparison" description="Compare two explicitly configured profiles and inspect real target evidence."/><ConnectedComparison/></> : <BuiltInComparison/>}
+  </>;
+}
+
+function BuiltInComparison() {
   const [results, setResults] = useState({});
   async function compare() {
     setResults({ loading: true });
@@ -189,11 +199,24 @@ export function Comparison() {
   </>;
 }
 
+function SourcePage({ title, description, timeline = false, children }) {
+  const [search, setSearch] = useSearchParams();
+  const connected = search.get('source') === 'connected';
+  return <>
+    <Heading title={title} description={description}/>
+    <SourcePicker connected={connected} onChange={value => setSearch(value ? { source: 'connected' } : {})}/>
+    {connected ? <ConnectedBrowser timeline={timeline}/> : children}
+  </>;
+}
+
 export function HistoryPage() {
+  return <SourcePage title="Experiment History" description="Filter saved built-in and connected experiments and inspect their evidence."><BuiltInHistory/></SourcePage>;
+}
+
+function BuiltInHistory() {
   const history = useApi('/experiments');
   const [mode, setMode] = useState('ALL');
   return <>
-    <Heading title="Experiment History" description="Browse the latest 100 runs and open their stored results."/>
     <section className="panel"><div className="section-heading inset"><h2>Saved experiments</h2>
       <label className="filter">Mode<select value={mode} onChange={event => setMode(event.target.value)}><option value="ALL">All modes</option><option value="PROTECTED">Protected</option><option value="UNSAFE">Unsafe</option></select></label></div>
       <Load request={history}>{rows => {
@@ -218,11 +241,14 @@ function EventList({ id }) {
 }
 
 export function Timeline() {
+  return <SourcePage title="Request Timeline" description="Follow requests from the first attempt to their final outcome." timeline><BuiltInTimeline/></SourcePage>;
+}
+
+function BuiltInTimeline() {
   const requests = useApi('/requests');
   const [search, setSearch] = useSearchParams();
   const selected = search.get('run');
   return <>
-    <Heading title="Request Timeline" description="Follow requests from the first attempt to their final outcome."/>
     <Load request={requests}>{items => {
       if (!items.length && !selected) return <section className="panel"><Empty title="No timelines yet" text="Run an experiment to record request events."><Link className="button secondary" to="/lab">Open simulation lab</Link></Empty></section>;
       const id = selected ?? items[0].experimentId;

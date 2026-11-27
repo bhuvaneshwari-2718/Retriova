@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -18,6 +19,7 @@
     "@testing-library/react": "^16.3.0",
     "@vitejs/plugin-react": "^5.1.0",
     "jsdom": "^27.4.0",
+    "playwright": "^1.65.1",
     "vite": "^7.3.0",
     "vitest": "^4.0.0"
   }

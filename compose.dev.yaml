@@ -5,3 +5,6 @@ services:
   mongo:
     ports:
       - '127.0.0.1:27017:27017'
+  target-db:
+    ports:
+      - '127.0.0.1:3307:3306'

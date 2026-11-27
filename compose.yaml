@@ -22,9 +22,36 @@ services:
       interval: 4s
       timeout: 5s
       retries: 20
+  target-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: retriova_target
+      MYSQL_USER: target
+      MYSQL_PASSWORD: target_local
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - target-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysql -h 127.0.0.1 -u target -p"$$MYSQL_PASSWORD" retriova_target -e "SELECT 1"']
+      interval: 3s
+      timeout: 4s
+      retries: 35
+  sample-target:
+    build: ./sample-target-app
+    environment:
+      TARGET_BIND: 0.0.0.0
+      TARGET_MYSQL_URL: jdbc:mysql://target-db:3306/retriova_target
+    depends_on:
+      target-db:
+        condition: service_healthy
   api:
     build: ./backend
     environment:
+      RETRIOVA_SAMPLE_ORIGIN: http://sample-target:8081
+      RETRIOVA_LOCAL_ORIGIN: ${RETRIOVA_LOCAL_ORIGIN:-}
+      RETRIOVA_LOCAL_PROBE: ${RETRIOVA_LOCAL_PROBE:-/health}
+      RETRIOVA_LOCAL_ENDPOINT: ${RETRIOVA_LOCAL_ENDPOINT:-/orders}
+      RETRIOVA_LOCAL_METHOD: ${RETRIOVA_LOCAL_METHOD:-POST}
       MYSQL_URL: jdbc:mysql://mysql:3306/retriova
       MONGO_URI: mongodb://mongo:27017/retriova?serverSelectionTimeoutMS=3000
     depends_on:
@@ -38,11 +65,13 @@ services:
       - '127.0.0.1:8080:80'
     depends_on:
       - api
+      - sample-target
     healthcheck:
-      test: ['CMD', 'wget', '-Y', 'off', '-q', '-O', '/dev/null', 'http://127.0.0.1/api/products']
+      test: ['CMD-SHELL', 'wget -Y off -q -O /dev/null http://127.0.0.1/api/products && wget -Y off -q -O /dev/null http://sample-target:8081/demo/products']
       interval: 3s
       timeout: 4s
       retries: 25
 volumes:
   mysql-data:
   mongo-data:
+  target-data:

@@ -20,15 +20,24 @@ class LabService {
     private final TraceRepository traces;
     private final SimulationEngine engine;
     private final Catalog catalog;
+    private final ConnectedRunRepository connected;
+    private final ApprovedTargets targets;
+    private final TargetHttp targetHttp;
+    private final OutboundBudget budget;
     private final TransactionTemplate transaction;
 
     LabService(ExperimentRepository experiments, OrderRepository orders, TraceRepository traces,
-               SimulationEngine engine, Catalog catalog, PlatformTransactionManager manager) {
+               SimulationEngine engine, Catalog catalog, PlatformTransactionManager manager,
+               ConnectedRunRepository connected, ApprovedTargets targets, TargetHttp targetHttp, OutboundBudget budget) {
         this.experiments = experiments;
         this.orders = orders;
         this.traces = traces;
         this.engine = engine;
         this.catalog = catalog;
+        this.connected = connected;
+        this.targets = targets;
+        this.targetHttp = targetHttp;
+        this.budget = budget;
         transaction = new TransactionTemplate(manager);
     }
 
@@ -83,16 +92,22 @@ class LabService {
     }
 
     List<RequestHistory> requests(String workspace) {
-        return traces.findTop100ByWorkspaceOrderByCreatedAtDescIdDesc(workspace).stream()
+        return traces.findDemo(workspace, org.springframework.data.domain.PageRequest.of(0, 100,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt", "id"))).stream()
                 .map(trace -> new RequestHistory(trace.id(), trace.createdAt(), trace.events().size())).toList();
     }
 
     Stats stats(String workspace) { return experiments.totals(workspace).stats(); }
 
     void reset(String workspace) {
+        if (connected.hasSampleIntegration(workspace)) {
+            var response = budget.execute(() -> targetHttp.reset(targets.require(ConnectedModels.Target.SAMPLE), workspace));
+            if (!response.success()) throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Reference workspace reset failed. Retry when the sample is reachable.");
+        }
         // Delete trace documents first so a failed Mongo operation leaves MySQL untouched.
         traces.deleteByWorkspace(workspace);
         transaction.executeWithoutResult(status -> {
+            connected.delete(workspace);
             orders.deleteWorkspace(workspace);
             experiments.deleteWorkspace(workspace);
         });

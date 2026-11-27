@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleAlert, FlaskConical, LoaderCircle } from 'lucide-react';
+import { ArrowUpRight, CircleAlert, FlaskConical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const scenarios = {
@@ -19,7 +19,7 @@ export function Heading({ title, description, children }) {
 }
 
 export function Load({ request, children }) {
-  if (request.loading) return <p className="notice" role="status"><LoaderCircle className="spin" size={18}/> Loading workspace…</p>;
+  if (request.loading) return <div className="load-skeleton" role="status" aria-label="Loading workspace"><span/><span/></div>;
   if (request.error) return <ErrorNotice error={request.error}><button className="button secondary" onClick={request.reload}>Try again</button></ErrorNotice>;
   return children(request.data);
 }

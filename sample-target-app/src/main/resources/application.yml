@@ -1,0 +1,15 @@
+server:
+  port: 8081
+  address: ${TARGET_BIND:127.0.0.1}
+spring:
+  datasource:
+    url: ${TARGET_MYSQL_URL:jdbc:mysql://localhost:3307/retriova_target}
+    username: ${TARGET_MYSQL_USER:target}
+    password: ${TARGET_MYSQL_PASSWORD:target_local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
