@@ -67,7 +67,7 @@ services:
       - api
       - sample-target
     healthcheck:
-      test: ['CMD-SHELL', 'wget -Y off -q -O /dev/null http://127.0.0.1/api/products && wget -Y off -q -O /dev/null http://sample-target:8081/demo/products']
+      test: ['CMD-SHELL', 'wget -Y off -q -O /dev/null http://127.0.0.1/healthz && wget -Y off -q -O /dev/null http://sample-target:8081/healthz']
       interval: 3s
       timeout: 4s
       retries: 25

@@ -136,6 +136,23 @@ try {
     await dialog.waitFor({ state: 'hidden' });
     await context.storageState({ path: storage });
     await writeFile(report, JSON.stringify({ unsafe, protectedRun }));
+    if (process.env.RETRIOVA_EXPECT_PUBLIC === 'true') {
+      const [cookie] = (await context.cookies()).filter(item => item.name === '__Host-retriova');
+      assert.ok(cookie?.httpOnly && cookie.secure && cookie.sameSite === 'Strict');
+      const guest = await browser.newContext();
+      try {
+        const outsider = await guest.newPage();
+        await outsider.goto(base + protectedRun);
+        await outsider.getByRole('alert').getByText('Connected experiment not found').waitFor();
+        const dashboard = await guest.request.get(base + '/api/dashboard');
+        assert.equal((await dashboard.json()).total, 0);
+        const targets = await guest.request.get(base + '/api/integration-targets');
+        assert.deepEqual((await targets.json()).map(target => target.id), ['SAMPLE']);
+      } finally {
+        await guest.close();
+      }
+      console.log('PASS public mode: secure cookie, separate visitor history, and only the reference target allowed.');
+    }
     console.log('PASS browser journey: all built-in screens, integration setup, validation, both reference modes, comparison, filters, evidence, mobile keyboard navigation and reset dialog.');
   }
   assert.deepEqual(clientErrors, []);

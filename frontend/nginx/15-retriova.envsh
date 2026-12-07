@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sourced by the official nginx entrypoint before its envsubst step.
+export PORT="${PORT:-80}"
+export RETRIOVA_API_HOST="${RETRIOVA_API_HOST:-api}"
+export RETRIOVA_API_PORT="${RETRIOVA_API_PORT:-8080}"
+for port in "$PORT" "$RETRIOVA_API_PORT"; do
+    case "$port" in ''|*[!0-9]*) exit 1 ;; esac
+    [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || exit 1
+done
+case "$RETRIOVA_API_HOST" in api|api.railway.internal) ;; *) exit 1 ;; esac
+resolver=$(awk '$1 == "nameserver" {print $2; exit}' /etc/resolv.conf)
+case "$resolver" in *:*) resolver="[$resolver]" ;; esac
+[ -n "$resolver" ] || exit 1
+export RETRIOVA_DNS_RESOLVER="$resolver"

@@ -5,5 +5,6 @@ RUN npm ci
 COPY . .
 RUN npm run build
 FROM nginx:stable-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx/15-retriova.envsh /docker-entrypoint.d/15-retriova.envsh
 COPY --from=build /build/dist /usr/share/nginx/html

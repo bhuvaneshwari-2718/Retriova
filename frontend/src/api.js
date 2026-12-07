@@ -9,11 +9,26 @@ function workspace() {
   return id;
 }
 
+let sessionRequest;
+
+function initializeSession() {
+  if (!sessionRequest) {
+    sessionRequest = fetch('/api/session', { cache: 'no-store' })
+      .finally(() => { sessionRequest = undefined; });
+  }
+  return sessionRequest;
+}
+
 export async function api(path, { method = 'GET', body, key, signal } = {}) {
   const headers = { 'X-Lab-Workspace': workspace() };
   if (body) headers['Content-Type'] = 'application/json';
   if (key) headers['Idempotency-Key'] = key;
-  const response = await fetch('/api' + path, { method, headers, body: body && JSON.stringify(body), signal });
+  const send = () => fetch('/api' + path, { method, headers, body: body && JSON.stringify(body), signal });
+  let response = await send();
+  if (response.status === 428) {
+    const session = await initializeSession();
+    response = session.ok ? await send() : session.clone();
+  }
   if (response.status === 204) return undefined;
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));

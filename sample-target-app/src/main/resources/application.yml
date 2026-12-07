@@ -1,5 +1,6 @@
 server:
-  port: 8081
+  port: ${PORT:8081}
+  shutdown: graceful
   address: ${TARGET_BIND:127.0.0.1}
 spring:
   datasource:

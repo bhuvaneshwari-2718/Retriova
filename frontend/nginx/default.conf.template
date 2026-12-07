@@ -1,0 +1,30 @@
+server {
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    resolver ${RETRIOVA_DNS_RESOLVER} valid=15s;
+    resolver_timeout 3s;
+    set $lab_api http://${RETRIOVA_API_HOST}:${RETRIOVA_API_PORT};
+    client_max_body_size 16k;
+    client_body_timeout 5s;
+    client_header_timeout 5s;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Frame-Options DENY always;
+
+    location = /healthz {
+        access_log off;
+        proxy_pass $lab_api/healthz;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 8s;
+    }
+    location /api/ {
+        proxy_pass $lab_api;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 25s;
+    }
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

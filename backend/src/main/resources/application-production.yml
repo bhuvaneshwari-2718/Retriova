@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${MYSQL_URL}
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+      connection-timeout: 3000
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+server:
+  address: "::"
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+    include-binding-errors: never
+retriova:
+  public-demo: true
