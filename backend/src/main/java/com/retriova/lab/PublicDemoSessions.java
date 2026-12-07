@@ -41,6 +41,19 @@ class PublicDemoSessions {
 
     synchronized boolean idle(String id) { return !inFlight.containsKey(id); }
 
+    @org.springframework.transaction.annotation.Transactional
+    boolean useGlobalBudget(String action, int cap) {
+        long window = now() / 60;
+        int used = sql.queryForObject("""
+            SELECT CASE WHEN window_minute=? THEN used_count ELSE 0 END
+            FROM public_demo_budgets WHERE action=? FOR UPDATE
+            """, Integer.class, window, action);
+        if (used >= cap) return false;
+        sql.update("UPDATE public_demo_budgets SET window_minute=?,used_count=? WHERE action=?",
+                window, used + 1, action);
+        return true;
+    }
+
     boolean useMutation(String id) {
         return sql.update("""
             UPDATE public_demo_sessions SET mutations=mutations+1

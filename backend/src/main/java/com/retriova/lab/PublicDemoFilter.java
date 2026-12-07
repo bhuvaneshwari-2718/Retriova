@@ -71,7 +71,7 @@ class PublicDemoFilter extends OncePerRequestFilter {
                 return;
             }
             if (id == null) {
-                if (!enrollments.take() || (id = sessions.create()) == null) {
+                if (!enrollments.take() || !sessions.useGlobalBudget("enrollment", 30) || (id = sessions.create()) == null) {
                     reject(response, 429, "The demo is at visitor capacity. Try again later.");
                     return;
                 }
@@ -85,7 +85,7 @@ class PublicDemoFilter extends OncePerRequestFilter {
                         .maxAge(PublicDemoSessions.LIFETIME).build();
                 response.addHeader("Set-Cookie", cookie.toString());
             }
-            if (write && (!writes.take() || !sessions.useMutation(id))) {
+            if (write && (!writes.take() || !sessions.useGlobalBudget("mutation", 120) || !sessions.useMutation(id))) {
                 reject(response, 429, "The demo write limit has been reached.");
                 return;
             }

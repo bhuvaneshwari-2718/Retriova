@@ -2,7 +2,7 @@
 
 Retriova is a visual API failure and recovery lab. It reproduces a lost response after a successful write, retries the request, and shows the evidence behind the outcome. Use the built-in checkout to learn the behavior or connect an approved application to test over real HTTP.
 
-**Live demo** · Deployment pending Railway account and billing approval. See the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
+**Live demo** · Vercel deployment pending account authorization and hosting approval. See the [Vercel deployment guide](docs/VERCEL_DEPLOYMENT_GUIDE.md).
 
 ## Stack and architecture
 
@@ -70,6 +70,7 @@ Public demo mode uses signed, isolated 24-hour visitor sessions, quotas and clea
 - [Interview guide](docs/INTERVIEW_GUIDE.md)
 - [Build checklist](docs/BUILD_PLAN.md)
 
+- [Vercel deployment guide](docs/VERCEL_DEPLOYMENT_GUIDE.md)
 - [Railway deployment guide](docs/DEPLOYMENT_GUIDE.md)
 - [Production checklist](docs/PRODUCTION_CHECKLIST.md)
 
