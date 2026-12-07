@@ -12,5 +12,9 @@ spring:
     hibernate:
       ddl-auto: validate
 server:
+  port: ${PORT:8080}
+  shutdown: graceful
   error:
     include-message: never
+retriova:
+  public-demo: ${RETRIOVA_PUBLIC_DEMO:false}

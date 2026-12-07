@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${TARGET_MYSQL_URL}
+    username: ${TARGET_MYSQL_USER}
+    password: ${TARGET_MYSQL_PASSWORD}
+    hikari:
+      maximum-pool-size: 6
+      connection-timeout: 3000
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+server:
+  address: "::"
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never

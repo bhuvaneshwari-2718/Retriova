@@ -2,6 +2,20 @@
 
 Retriova is a visual API failure and recovery lab. It reproduces a lost response after a successful write, retries the request, and shows the evidence behind the outcome. Use the built-in checkout to learn the behavior or connect an approved application to test over real HTTP.
 
+**Live demo** · Deployment pending Railway account and billing approval. See the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
+
+## Stack and architecture
+
+React and Vite power the browser workspace. Nginx serves the UI and proxies REST calls to the Java 21 Spring Boot API. MySQL with Flyway stores demo orders, profiles, runs and visitor sessions. MongoDB stores request timelines. A second Spring Boot service and independent MySQL database verify connected requests over private HTTP. Docker Compose brings up all six services. Verification uses JUnit, Vitest and Playwright.
+
+| Directory | Responsibility |
+| --- | --- |
+| `frontend/` | React workspace, Nginx gateway and browser tests |
+| `backend/` | Lab API, integration runner, public-demo controls and Flyway migrations |
+| `sample-target-app/` | Independent sample API and scoped order verification |
+| `railway/` | Hosting service deployment settings |
+| `docs/` | Architecture, API, testing, learning and deployment documentation |
+
 ## Start on Windows
 
 Install Docker Desktop, enable the WSL 2 engine, and start Docker Desktop. On a laptop with at least 4 logical CPUs and 8 GB of RAM, reserve about 4–6 GB for Docker/WSL and keep 8 GB of free disk space for images, builds and data. These are development estimates. You do not need local MySQL, MongoDB, Java or Node.js to run the Compose application.
@@ -44,6 +58,8 @@ Retriova separates execution success from record verification. A connected run a
 
 Retriova currently supports the reference service and one operator-approved local app. It ships as a single-instance lab with scoped demo isolation, exact outbound allowlists, capped request and response sizes, deadlines, throttling, and redirect blocking.
 
+Public demo mode uses signed, isolated 24-hour visitor sessions, quotas and cleanup across all three databases. It exposes only the preapproved reference target. The local Compose setup retains the operator-approved local application workflow. A unique MySQL constraint and payload check allow a protected request to replay the original order even when requests overlap.
+
 ## Documentation
 
 - [Architecture and data model](docs/ARCHITECTURE.md)
@@ -53,3 +69,8 @@ Retriova currently supports the reference service and one operator-approved loca
 - [Learning guide](docs/LEARNING_GUIDE.md)
 - [Interview guide](docs/INTERVIEW_GUIDE.md)
 - [Build checklist](docs/BUILD_PLAN.md)
+
+- [Railway deployment guide](docs/DEPLOYMENT_GUIDE.md)
+- [Production checklist](docs/PRODUCTION_CHECKLIST.md)
+
+Suggested GitHub topics · `java`, `spring-boot`, `react`, `mysql`, `mongodb`, `docker`, `full-stack`, `rest-api`, `api-testing`, `idempotency`.

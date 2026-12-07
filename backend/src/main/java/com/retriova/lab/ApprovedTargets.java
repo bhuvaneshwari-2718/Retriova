@@ -13,15 +13,29 @@ class ApprovedTargets {
     private final ApprovedTarget sample;
     private final ApprovedTarget local;
 
+    ApprovedTargets(String sampleOrigin, String localOrigin, String localProbe, String localPath, String localMethod) {
+        this(sampleOrigin, localOrigin, localProbe, localPath, localMethod, false, "");
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     ApprovedTargets(
             @Value("${RETRIOVA_SAMPLE_ORIGIN:http://localhost:8081}") String sampleOrigin,
             @Value("${RETRIOVA_LOCAL_ORIGIN:}") String localOrigin,
             @Value("${RETRIOVA_LOCAL_PROBE:/health}") String localProbe,
             @Value("${RETRIOVA_LOCAL_ENDPOINT:/orders}") String localPath,
-            @Value("${RETRIOVA_LOCAL_METHOD:POST}") String localMethod) {
-        validateOrigin(sampleOrigin, "sample-target", "localhost");
+            @Value("${RETRIOVA_LOCAL_METHOD:POST}") String localMethod,
+            @Value("${retriova.public-demo:false}") boolean publicDemo,
+            @Value("${RAILWAY_ENVIRONMENT_ID:}") String railwayEnvironment) {
+        if (!railwayEnvironment.isBlank() && !publicDemo) {
+            throw new IllegalArgumentException("Railway requires Retriova public demo mode");
+        }
+        if (publicDemo && !List.of("http://sample-target:8081", "http://sample-target.railway.internal:8081")
+                .contains(sampleOrigin)) {
+            throw new IllegalArgumentException("Public demo requires the fixed private sample target origin");
+        }
+        validateOrigin(sampleOrigin, "sample-target", "localhost", "sample-target.railway.internal");
         sample = new ApprovedTarget(Target.SAMPLE, sampleOrigin, "/demo/products", "/demo/orders/protected", "POST");
-        if (!localOrigin.isBlank()) {
+        if (!publicDemo && !localOrigin.isBlank()) {
             validateOrigin(localOrigin, "host.docker.internal", "localhost");
             if (!safePath(localProbe) || !safePath(localPath) || !List.of("GET", "POST").contains(localMethod)) {
                 throw new IllegalArgumentException("Invalid approved local paths or method");

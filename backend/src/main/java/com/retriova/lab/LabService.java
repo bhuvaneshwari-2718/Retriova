@@ -99,9 +99,15 @@ class LabService {
 
     Stats stats(String workspace) { return experiments.totals(workspace).stats(); }
 
-    void reset(String workspace) {
+    void reset(String workspace) { deleteWorkspace(workspace, false); }
+
+    void expire(String workspace) { deleteWorkspace(workspace, true); }
+
+    private void deleteWorkspace(String workspace, boolean expired) {
         if (connected.hasSampleIntegration(workspace)) {
-            var response = budget.execute(() -> targetHttp.reset(targets.require(ConnectedModels.Target.SAMPLE), workspace));
+            var sample = targets.require(ConnectedModels.Target.SAMPLE);
+            var response = expired ? targetHttp.reset(sample, workspace)
+                    : budget.execute(() -> targetHttp.reset(sample, workspace));
             if (!response.success()) throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Reference workspace reset failed. Retry when the sample is reachable.");
         }
         // Delete trace documents first so a failed Mongo operation leaves MySQL untouched.

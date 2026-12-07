@@ -85,8 +85,12 @@ try {
     await heading('Execution and verification').waitFor();
     await navigate('Experiment History');
     await button('Connected application').click();
+    const filtered = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/connected-runs' &&
+      new URL(response.url()).searchParams.has('integration') && response.ok());
     await page.getByLabel('Application').selectOption({ label: 'Reference Orders' });
-    await page.getByRole('table').waitFor();
+    assert.equal((await (await filtered).json()).length, 2);
+    await page.getByRole('row').nth(2).waitFor();
     assert.equal(await page.getByRole('row').count(), 3);
     await navigate('Dashboard');
     await heading('Connected applications').waitFor();
@@ -136,6 +140,23 @@ try {
     await dialog.waitFor({ state: 'hidden' });
     await context.storageState({ path: storage });
     await writeFile(report, JSON.stringify({ unsafe, protectedRun }));
+    if (process.env.RETRIOVA_EXPECT_PUBLIC === 'true') {
+      const [cookie] = (await context.cookies()).filter(item => item.name === '__Host-retriova');
+      assert.ok(cookie?.httpOnly && cookie.secure && cookie.sameSite === 'Strict');
+      const guest = await browser.newContext();
+      try {
+        const outsider = await guest.newPage();
+        await outsider.goto(base + protectedRun);
+        await outsider.getByRole('alert').getByText('Connected experiment not found').waitFor();
+        const dashboard = await guest.request.get(base + '/api/dashboard');
+        assert.equal((await dashboard.json()).total, 0);
+        const targets = await guest.request.get(base + '/api/integration-targets');
+        assert.deepEqual((await targets.json()).map(target => target.id), ['SAMPLE']);
+      } finally {
+        await guest.close();
+      }
+      console.log('PASS public mode: secure cookie, separate visitor history, and only the reference target allowed.');
+    }
     console.log('PASS browser journey: all built-in screens, integration setup, validation, both reference modes, comparison, filters, evidence, mobile keyboard navigation and reset dialog.');
   }
   assert.deepEqual(clientErrors, []);
