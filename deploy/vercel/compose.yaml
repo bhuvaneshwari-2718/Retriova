@@ -1,0 +1,40 @@
+services:
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      RETRIOVA_ORIGIN_DOMAIN: ${RETRIOVA_ORIGIN_DOMAIN:?}
+      NO_PROXY: api
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-certificates:/data
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on: [api]
+    restart: unless-stopped
+  api:
+    build: ../../backend
+    environment:
+      SPRING_PROFILES_ACTIVE: production,vercel-origin
+      RETRIOVA_SAMPLE_ORIGIN: http://sample-target:8081
+      RETRIOVA_GATEWAY_SECRET: ${RETRIOVA_GATEWAY_SECRET:?}
+      RETRIOVA_SESSION_SECRET: ${RETRIOVA_SESSION_SECRET:?}
+      MYSQL_URL: ${MYSQL_URL:?}
+      MYSQL_USER: ${MYSQL_USER:?}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MONGO_URI: ${MONGO_URI:?}
+    volumes:
+      - ${RETRIOVA_TRUSTSTORE:?}:/run/retriova/truststore.p12:ro
+    restart: unless-stopped
+  sample-target:
+    build: ../../sample-target-app
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      TARGET_MYSQL_URL: ${TARGET_MYSQL_URL:?}
+      TARGET_MYSQL_USER: ${TARGET_MYSQL_USER:?}
+      TARGET_MYSQL_PASSWORD: ${TARGET_MYSQL_PASSWORD:?}
+    volumes:
+      - ${RETRIOVA_TRUSTSTORE:?}:/run/retriova/truststore.p12:ro
+    restart: unless-stopped
+volumes:
+  caddy-certificates:

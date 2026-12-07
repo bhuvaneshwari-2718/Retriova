@@ -1,0 +1,16 @@
+{$RETRIOVA_ORIGIN_DOMAIN} {
+    handle /api/* {
+        request_body {
+            max_size 16KB
+        }
+        reverse_proxy api:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 23s
+            }
+        }
+    }
+    handle {
+        respond 404
+    }
+}
