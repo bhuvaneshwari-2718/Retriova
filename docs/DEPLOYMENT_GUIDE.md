@@ -61,6 +61,10 @@ To generate a session secret locally with PowerShell 7, run the following and pa
 
 Deploy databases first, then sample-target and API, then web. The Retriova API refuses Railway startup unless public demo mode is active. Watch build and deployment logs, check both Flyway migrations, and confirm readiness before adding the domain. In the **web** service only, open **Settings → Networking → Public Networking → Generate Domain** and select port 8080. Copy the actual HTTPS URL from Railway. Confirm that the other services have zero public domains and zero TCP proxies.
 
+## Public demo operating limits
+
+The API assigns signed Secure, HttpOnly, SameSite=Strict visitor cookies. A workspace expires after 24 hours and can make 60 mutations during that period. The API caps stored visitor sessions at 500 and concurrent incoming API requests at 16. The runner retains its two-operation outbound limit, four-second attempt deadline and 32 KiB response cap. The Nginx gateway caps inbound bodies at 16 KiB. Cleanup processes expired workspaces in bounded batches and retries partial failures. Keep the single-replica API topology while the rate and admission controls are process-local.
+
 ## 4. Verify and operate
 
 - Open the public URL in a fresh browser and follow the [production checklist](PRODUCTION_CHECKLIST.md). Paste the verified URL in the README only after the checks pass.
