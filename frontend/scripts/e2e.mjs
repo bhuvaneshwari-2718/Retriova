@@ -85,8 +85,12 @@ try {
     await heading('Execution and verification').waitFor();
     await navigate('Experiment History');
     await button('Connected application').click();
+    const filtered = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/connected-runs' &&
+      new URL(response.url()).searchParams.has('integration') && response.ok());
     await page.getByLabel('Application').selectOption({ label: 'Reference Orders' });
-    await page.getByRole('table').waitFor();
+    assert.equal((await (await filtered).json()).length, 2);
+    await page.getByRole('row').nth(2).waitFor();
     assert.equal(await page.getByRole('row').count(), 3);
     await navigate('Dashboard');
     await heading('Connected applications').waitFor();

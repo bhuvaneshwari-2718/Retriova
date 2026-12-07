@@ -14,7 +14,7 @@ class ApprovedTargets {
     private final ApprovedTarget local;
 
     ApprovedTargets(String sampleOrigin, String localOrigin, String localProbe, String localPath, String localMethod) {
-        this(sampleOrigin, localOrigin, localProbe, localPath, localMethod, false);
+        this(sampleOrigin, localOrigin, localProbe, localPath, localMethod, false, "");
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -24,7 +24,11 @@ class ApprovedTargets {
             @Value("${RETRIOVA_LOCAL_PROBE:/health}") String localProbe,
             @Value("${RETRIOVA_LOCAL_ENDPOINT:/orders}") String localPath,
             @Value("${RETRIOVA_LOCAL_METHOD:POST}") String localMethod,
-            @Value("${retriova.public-demo:false}") boolean publicDemo) {
+            @Value("${retriova.public-demo:false}") boolean publicDemo,
+            @Value("${RAILWAY_ENVIRONMENT_ID:}") String railwayEnvironment) {
+        if (!railwayEnvironment.isBlank() && !publicDemo) {
+            throw new IllegalArgumentException("Railway requires Retriova public demo mode");
+        }
         if (publicDemo && !List.of("http://sample-target:8081", "http://sample-target.railway.internal:8081")
                 .contains(sampleOrigin)) {
             throw new IllegalArgumentException("Public demo requires the fixed private sample target origin");

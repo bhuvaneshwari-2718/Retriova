@@ -59,7 +59,7 @@ To generate a session secret locally with PowerShell 7, run the following and pa
 [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 ```
 
-Deploy databases first, then sample-target and API, then web. Watch build and deployment logs, check both Flyway migrations, and confirm readiness before adding the domain. In the **web** service only, open **Settings → Networking → Public Networking → Generate Domain** and select port 8080. Copy the actual HTTPS URL from Railway. Confirm that the other services have zero public domains and zero TCP proxies.
+Deploy databases first, then sample-target and API, then web. The Retriova API refuses Railway startup unless public demo mode is active. Watch build and deployment logs, check both Flyway migrations, and confirm readiness before adding the domain. In the **web** service only, open **Settings → Networking → Public Networking → Generate Domain** and select port 8080. Copy the actual HTTPS URL from Railway. Confirm that the other services have zero public domains and zero TCP proxies.
 
 ## 4. Verify and operate
 

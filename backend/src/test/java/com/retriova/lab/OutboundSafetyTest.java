@@ -12,6 +12,15 @@ import static org.springframework.http.HttpStatus.TOO_MANY_REQUESTS;
 
 class OutboundSafetyTest {
     @Test
+    void railwayRefusesLocalModeAndPublicDemoDiscardsDeveloperTarget() {
+        assertThatIllegalArgumentException().isThrownBy(() -> new ApprovedTargets(
+                "http://sample-target.railway.internal:8081", "", "/health", "/orders", "POST", false, "railway"));
+        var targets = new ApprovedTargets("http://sample-target.railway.internal:8081",
+                "http://host.docker.internal:9090", "/health", "/orders", "POST", true, "railway");
+        assertThat(targets.list()).extracting(ApprovedTarget::id).containsExactly(Target.SAMPLE);
+    }
+
+    @Test
     void rejectsNonLocalOriginsEncodedPathsAndUnsafeMethods() {
         for (var origin : new String[]{"http://169.254.169.254:8080", "http://mysql:3306", "http://localhost:8080?url=a",
                 "http://localhost:8080/path", "http://localhost:8080@attacker.example", "http://[::1]:8080"}) {

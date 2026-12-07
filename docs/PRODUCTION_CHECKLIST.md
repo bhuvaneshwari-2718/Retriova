@@ -24,3 +24,7 @@
 - [ ] Confirm the sample is the only approved integration target. Check request limits and cross-origin rejection using authorized demo requests.
 - [ ] Restart all services in order. Before the session expires, rerun browser automation with `--resume` and confirm both result timelines persist.
 - [ ] Verify the URL from a browser outside Railway and outside the developer laptop’s local stack. Add the verified live link to README, then use it on the resume.
+
+## Local release evidence
+
+The six-service Compose verification used the production profiles, fresh isolated volumes and authenticated databases. Chromium verified both connected retry outcomes and an independent visitor’s inability to read the first visitor’s result. After restarting all six services, the original browser reopened its results and MongoDB timelines. Direct queries on the private reference network confirmed the target orders still existed. Railway deployment and public HTTPS acceptance remain pending.
